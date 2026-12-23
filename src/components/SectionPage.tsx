@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Section } from "../sections/index.ts";
+import Footer from "./Footer.tsx";
 import Glitch from "./Glitch.tsx";
+import Pager from "./Pager.tsx";
 import { motion } from "./motion.ts";
 
 const INTRO = 4000; /* ms. The text below needs rest: motion stops before 5 s (WCAG 2.2.2). */
 
 export default function SectionPage({ section }: { section: Section }) {
-  const { label, Content } = section;
+  const { slug, label, Content } = section;
   const [playing, setPlaying] = useState(motion);
   const header = useRef<HTMLElement>(null);
 
@@ -36,6 +38,8 @@ export default function SectionPage({ section }: { section: Section }) {
         <h1>{label}</h1>
       </header>
       <Content />
+      <Pager slug={slug} />
+      <Footer />
     </main>
   );
 }

@@ -219,6 +219,16 @@
     }
   }
 
+  .foot {
+    padding: 3rem 1rem;
+    text-align: center;
+  }
+
+  /* To the edges of the page. */
+  .page > .foot {
+    margin: 0 calc(-1 * var(--edge)) calc(-1 * var(--edge));
+  }
+
   .glitch {
     position: absolute;
     inset: 0;
