@@ -7,12 +7,11 @@ const BURST = 3 * CUT;
 const CALM = 2400; /* ms between automatic bursts, on average */
 const GAP = 1000; /* ms. One burst per second at most: no more than three flashes (WCAG 2.3.1). */
 const PULL = 150; /* ms until a menu item is torn */
-const TOUCH = 500; /* ms until the picture is calm again after a touch */
-const HOLD = 300; /* ms between two touches: a pointer that shakes must not make flashes */
+const TOUCH = 300; /* ms. The next touch must wait: a pointer that shakes must not make flashes. */
 const STILL = 3600; /* ms. The picture for visitors who turn motion off. */
 
-const RULE = 2; /* CSS px, as the rules of the menu */
-const GRAIN = 750; /* canvas px. The figure is higher than this, if the screen has the pixels. */
+const RULE = 2; /* CSS px, height of the line in the tear */
+const GRAIN = 850; /* canvas px. The figure is higher than this, if the screen has the pixels. */
 const FIELD = 448; /* px, height of the distance map */
 const CORE = 0.225; /* The line of the tear crosses the figure at this part of its height, */
 const BUST = 0.36; /* and the text starts this part below the line. */
@@ -27,10 +26,9 @@ void main() {
 export type Scene = {
   x: number; /* middle of the figure */
   rule: number; /* bottom of the line in the tear */
-  base: number; /* top of the text below the figure, */
-  side: number; /* and its right side */
-  end: number; /* left side of the menu */
-  target?: { top: number; bottom: number }; /* menu item with the pointer */
+  base: number; /* top of the text below the figure */
+  /* Menu item with the pointer, and the length of its tear to the left. */
+  target?: { left: number; top: number; bottom: number; length: number };
 };
 
 /* For each pixel, the distance to the outline of the picture. Only the shape counts. */
@@ -136,7 +134,7 @@ export function run(canvas: HTMLCanvasElement, scene: () => Scene) {
     const rule = (place.rule - top) * k;
     const base = (place.base - top) * k;
     const tall = (base - rule) / BUST;
-    const line = Math.max(1, Math.floor(RULE * k)); /* A browser rounds a border down too. */
+    const line = Math.max(1, Math.floor(RULE * k));
     const { target } = place;
     const age = clock - burst.start;
     const cutting = playing && age < BURST;
@@ -145,18 +143,18 @@ export function run(canvas: HTMLCanvasElement, scene: () => Scene) {
       box: [x - (tall * shape) / 2, rule - tall * CORE, tall * shape, tall],
       rule: [Math.round(rule) - line, line],
       base: [base],
-      end: [(place.end - left) * k],
       aim: target
         ? [
+            (target.left - left) * k,
             (target.top - top) * k,
             (target.bottom - top) * k,
-            (place.end - place.side) * k * (playing ? Math.min(1, (clock - pulled) / PULL) : 1),
+            target.length * k * (playing ? Math.min(1, (clock - pulled) / PULL) : 1),
           ]
-        : [0, 0, 0],
+        : [0, 0, 0, 0],
       hand: [
         (touched.x - left) * k,
         (touched.y - top) * k,
-        playing ? Math.max(0, 1 - (clock - touched.time) / TOUCH) : 0,
+        +(playing && clock - touched.time < TOUCH),
         touched.count,
       ],
       time: [clock / 1000],
@@ -176,8 +174,10 @@ export function run(canvas: HTMLCanvasElement, scene: () => Scene) {
     before = now;
     if (Math.floor(clock / FRAME) === drawn) return;
     drawn = Math.floor(clock / FRAME);
-    /* The pause between two bursts changes, so that they do not look like a machine. */
-    if (clock - burst.start > CALM * (0.6 + 0.8 * ((burst.count * 0.618) % 1))) start();
+    /* The pause between two bursts changes, so that they do not look like a machine. It starts
+       again at each touch: bursts and touches together are too many flashes. */
+    const last = Math.max(burst.start, touched.time);
+    if (clock - last > CALM * (0.6 + 0.8 * ((burst.count * 0.618) % 1))) start();
     draw();
   };
 
@@ -224,7 +224,7 @@ export function run(canvas: HTMLCanvasElement, scene: () => Scene) {
       if (!playing) draw();
     },
     touch(x: number, y: number) {
-      if (clock - touched.time < HOLD) return;
+      if (clock - touched.time < TOUCH || clock - burst.start < BURST) return;
       touched = { x, y, time: clock, count: touched.count + 1 };
     },
     stop() {

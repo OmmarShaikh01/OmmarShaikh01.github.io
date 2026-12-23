@@ -9,9 +9,8 @@ uniform vec2 size;
 uniform vec4 box;     /* of the figure: x, y, width, height */
 uniform vec2 rule;    /* the line in the tear: top, height */
 uniform float base;   /* the text starts here: the light ends above it */
-uniform float end;    /* the menu starts here: the light ends before it */
-uniform vec3 aim;     /* menu item with the pointer: top, bottom, length of its tear */
-uniform vec4 hand;    /* pointer on the picture: x, y, strength, number of the touch */
+uniform vec4 aim;     /* menu item with the pointer: left, top, bottom, length of its tear */
+uniform vec4 hand;    /* pointer on the picture: x, y, 1 while it tears, number of the touch */
 uniform float time;   /* s */
 uniform float cut;    /* number of the current set of slices */
 uniform float burst;  /* 1 while the slices are large */
@@ -73,7 +72,7 @@ void main() {
   vec2 q = (s - core) / tall;
   float rough = 0.62 + 0.5 * random(row, beat, 4.0) + 0.4 * random(block, 5.0, 5.0)
               + 0.3 * random(floor(row / 17.0), 6.0, 6.0);
-  float open = 0.36 * grow * exp(-q.x * (q.x > 0.0 ? 2.3 : -3.0)) + 0.004;
+  float open = 0.36 * grow * exp(-q.x * (q.x > 0.0 ? 2.9 : -3.0)) + 0.004;
   float light = 1.0 - abs(q.y) * rough / open;
   /* The full outline of the head stands against light. */
   float halo = length((s - head) / tall / vec2(0.46, 0.38)) * (0.6 + 0.35 * rough);
@@ -85,8 +84,7 @@ void main() {
   float stream = s.x - floor(speed * time) + random(row, 8.0, 8.0) * 900.0;
   float cell = floor(stream / dash);
   float tile = random(floor(s.x / (24.0 + 110.0 * random(block, 8.0, 8.0))), block, floor(time * 1.2));
-  float far = smoothstep(end - 0.42 * tall, end - 0.02 * tall, p.x);
-  float dense = mix(light + (tile - 0.6) * 0.6, -0.4, far);
+  float dense = light + (tile - 0.6) * 0.6;
   float on = step(random(cell, row, 1.0), smoothstep(-0.2, 0.62, dense))
            * step(random(floor(p.x / 3.0), row, beat), 0.3 + 1.1 * dense);
   float glow = clamp(0.25 + light + 0.5 * (tile - 0.5) + 0.3 * (random(cell, row, 3.0) - 0.5), 0.25, 1.0);
@@ -127,13 +125,13 @@ void main() {
   else if (tail > 0.0) v = light > 0.3 ? v * step(tail, random(cell, row, 31.0)) : max(v, tail * 0.9 * grow);
 
   float scan = mod(p.y, LINE) < 2.0 ? 1.0 : 0.0;
-  v *= scan * (1.0 - far) * (1.0 - smoothstep(base - 0.16 * tall, base - 0.02 * tall, p.y));
-  if (!solid && p.x < end && p.y >= rule.x && p.y < rule.x + rule.y) v = 1.0;
+  v *= scan * (1.0 - smoothstep(base - 0.16 * tall, base - 0.02 * tall, p.y));
+  if (!solid && p.y >= rule.x && p.y < rule.x + rule.y) v = 1.0;
 
   /* ---- The menu item with the pointer is light too, and it tears to the left ---- */
-  if (p.x < end && p.y >= aim.x && p.y < aim.y) {
-    float reach = aim.z * (0.12 + 0.88 * pow(random(row, beat, 12.0), 2.0));
-    float left = 1.0 - (end - p.x) / reach;
+  if (p.x < aim.x && p.y >= aim.y && p.y < aim.z) {
+    float reach = aim.w * (0.12 + 0.88 * pow(random(row, beat, 12.0), 2.0));
+    float left = 1.0 - (aim.x - p.x) / reach;
     v = max(v, step(random(cell, row, 11.0), left * 3.0) * clamp(left * 2.0, 0.35, 1.0) * scan);
   }
   color = vec4(vec3(v), 1.0);

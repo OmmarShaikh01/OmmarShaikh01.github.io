@@ -4,7 +4,7 @@ import Glitch from "./Glitch.tsx";
 import Menu from "./Menu.tsx";
 import { motion } from "./motion.ts";
 
-const LINE_ITEM = 1; /* The line in the tear continues the rule below this menu item. */
+const LINE = 0.46; /* The tear is at this part of the height above the name. */
 
 export default function Hero() {
   const [active, setActive] = useState<number>();
@@ -12,25 +12,24 @@ export default function Hero() {
   const who = useRef<HTMLDivElement>(null);
   const menu = useRef<HTMLUListElement>(null);
 
-  /* The figure stands on the name. In landscape, its light goes to the menu at the right. */
+  /* The figure stands on the name. A menu item beside the text tears to the left, up to the text. */
   const scene = useCallback(() => {
     const { left, right, top } = who.current!.getBoundingClientRect();
-    const items = [...menu.current!.children].map((item) => item.getBoundingClientRect());
-    const beside = items[0].left > right;
+    const place = { x: (left + right) / 2, rule: top * LINE, base: top };
+    if (active === undefined) return place;
+
+    const item = menu.current!.children[active].getBoundingClientRect();
+    if (item.left < right) return place;
     return {
-      x: (left + right) / 2,
-      rule: beside ? items[LINE_ITEM].bottom : top * 0.46,
-      base: top,
-      side: right,
-      end: beside ? items[0].left : innerWidth * 2,
-      target: beside && active !== undefined ? items[active] : undefined,
+      ...place,
+      target: { left: item.left, top: item.top, bottom: item.bottom, length: item.left - right },
     };
   }, [active]);
 
   return (
     <main className="hero wall">
       <Glitch scene={scene} playing={playing} />
-      <button type="button" className="corner link-invert" onClick={() => setPlaying(!playing)}>
+      <button type="button" className="control link-invert" onClick={() => setPlaying(!playing)}>
         {playing ? "Pause" : "Play"}
       </button>
       <div ref={who} className="who">

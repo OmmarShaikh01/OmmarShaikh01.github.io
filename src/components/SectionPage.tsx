@@ -18,8 +18,7 @@ export default function SectionPage({ section }: { section: Section }) {
   /* The figure stands at the right, and the title is at the left. */
   const scene = useCallback(() => {
     const { top, width, height, bottom } = header.current!.getBoundingClientRect();
-    const end = innerWidth * 2; /* no menu */
-    return { x: width * 0.72, rule: top + height * 0.45, base: bottom, side: end, end };
+    return { x: width * 0.72, rule: top + height * 0.45, base: bottom };
   }, []);
 
   return (
@@ -31,7 +30,7 @@ export default function SectionPage({ section }: { section: Section }) {
         onPointerLeave={() => setPlaying(false)}
       >
         <Glitch scene={scene} playing={playing} />
-        <a href="/" className="corner link-invert">
+        <a href="/" className="control link-invert">
           Back
         </a>
         <h1>{label}</h1>
