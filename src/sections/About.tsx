@@ -17,7 +17,7 @@ export default function About() {
           {METRICS.map(({ value, label }) => (
             <div key={label} className="flex flex-col-reverse justify-end">
               <dt className="mt-2 text-lg leading-snug">{label}</dt>
-              <dd className="text-7xl leading-none font-bold tracking-tighter">{value}</dd>
+              <dd className="text-6xl lg:text-7xl leading-none font-bold tracking-tighter">{value}</dd>
             </div>
           ))}
         </dl>
