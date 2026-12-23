@@ -12,7 +12,9 @@ glitch goes into the picture, the light and the menu, never into this text.
   A first version with drawn tiles, columns of letters and a flat silhouette was rejected.
 - Black and white only. The picture can use gray levels, as a photo does.
 - System Helvetica or Arial. No web fonts, no icons, no new dependencies.
-- The hero is one black screen and does not scroll. Each section has its own URL.
+- On desktop, the hero is one black screen and does not scroll. Each section has its own URL.
+- On phones (`src/components/phone.ts`), the hero is the first screen of one long page with all sections
+  below it, and the menu jumps to them. The section URLs still work. The owner asked for this.
 - The figure and the name are the focus. The figure stands on the name. The tear is one line behind the
   head that crosses the full screen and gets thin at the right. The area below it stays almost empty.
 - The menu is small on purpose: the same text size as the lines below the name, in the bottom right
