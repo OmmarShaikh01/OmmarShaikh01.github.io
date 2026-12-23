@@ -4,9 +4,9 @@ export const NAME = "Ommar Shaikh";
 
 export const METRICS = [
   { value: "4+", label: "Years building production cloud infra" },
-  { value: "85%", label: "ULM latency reduction via automation" },
-  { value: "99.9%", label: "Uptime on fault-tolerant pipelines" },
-  { value: "48K+", label: "Identities automated (5K+ users)" },
+  { value: "112/121", label: "Disguised harmful commands caught by the Enforcer rule pack, in my own tests" },
+  { value: "66 ms", label: "p99 server answer at 100 requests a second, on one test computer" },
+  { value: "0", label: "Errors in 30,000 requests in the same load test" },
 ] as const;
 
 export const SOCIALS = [
@@ -26,14 +26,14 @@ export const SOCIALS = [
 
 export const ABOUT = {
   paragraphs: [
-    "I'm a founder-engineer based in Mumbai, India, working across remote teams on EST hours. I design automation frameworks, governance platforms, and reliable infrastructure that holds up under enterprise-grade compliance requirements.",
-    "Right now I'm building Enforcer-CCA, self-hosted AI governance and security software for coding assistants. It checks what an assistant is about to do, blocks what company rules forbid, and keeps a record that shows tampering. I bring deep DevSecOps automation, backend architecture, and scalable system design to everything I ship.",
+    "I'm the founder of Enforcer-CCA, based in Mumbai, India and working remotely. AI assistants now run commands, open files and call other systems with the rights of a person. Most companies cannot say what an assistant may do, or what it did.",
+    "Enforcer answers both questions. It checks what an assistant is about to do, blocks what your rules forbid and keeps a record that shows tampering. It is self-hosted and works with Claude Code today. I'm a solo founder, pre-revenue and looking for design partners.",
   ],
   focus: [
-    "AI Governance & Security",
-    "DevSecOps Automation",
-    "MLOps & Data Pipelines",
-    "Backend & API Architecture",
+    "AI Governance for Coding Assistants",
+    "Rules That Run Before the Tool Call",
+    "Tamper-Evident Audit Trails",
+    "Agent Identity & Ownership",
   ],
 } as const;
 
