@@ -39,7 +39,7 @@ export const ABOUT = {
 
 /* What the company makes. */
 export const PRODUCT =
-  "AI governance platform for autonomous AI assistants";
+  "self-hosted AI governance and security software for coding assistants";
 
 export type Role = {
   title: string;
@@ -59,7 +59,7 @@ export const ROLES: Role[] = [
     date: "Feb 2026 — Present",
     current: true,
     points: [
-      `Founded and built Enforcer-CCA, an ${PRODUCT}.`,
+      `Founded and built Enforcer-CCA, ${PRODUCT}.`,
       "A client on each computer checks every Claude Code tool call and prompt against company rules and answers allow, ask or deny.",
       "A self-hosted server delivers the rules and keeps a hash-linked audit log that shows changed, removed or inserted records.",
       "Built a web console and a terminal UI, with an owner, an end date and an off switch for each agent.",
