@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { SECTIONS } from "../sections/index.ts";
+import Footer from "./Footer.tsx";
 import { Heading } from "./Row.tsx";
 
 /* Phones only: all sections below the hero, on one page. */
@@ -23,6 +24,7 @@ export default function LongPage() {
             <Content />
           </section>
         ))}
+        <Footer />
       </div>
     </Heading>
   );
