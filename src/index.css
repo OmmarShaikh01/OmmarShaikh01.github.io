@@ -6,269 +6,198 @@
 
 @layer base {
   html {
-    background: #fff;
-    color: #000;
+    --ink: #000;
+    --paper: #fff;
+
+    color: var(--ink);
+    background: var(--paper);
+  }
+
+  /* Black also when the browser pulls the page past its end. */
+  html:has(.hero) {
+    background: #000;
+  }
+
+  .wall {
+    --ink: #fff;
+    --paper: #000;
+
+    color: var(--ink);
+    background: var(--paper);
+  }
+
+  h1 {
+    width: fit-content;
+    font-weight: 700;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
   }
 }
 
-/* Every link: white on black for hover and focus. The transparent outline becomes
+@layer components {
+  /* One screen: the figure on the name, an empty gap, the menu. */
+  .hero {
+    --edge: 1rem;
+    --gap: 1.5rem;
+
+    position: relative;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: var(--gap);
+    height: 100dvh;
+    padding: var(--edge);
+    overflow: hidden;
+
+    @media (min-width: 48rem) {
+      --edge: 2rem;
+    }
+
+    /* The menu is 3 of 12 columns, and 4 of 12 on a small screen. */
+    @media (orientation: landscape) {
+      grid-template-rows: minmax(0, 1fr);
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    }
+
+    @media (orientation: landscape) and (min-width: 64rem) {
+      grid-template-columns: minmax(0, 1fr) calc((100% - 3 * var(--gap)) / 4);
+    }
+
+    & h1 {
+      /* The name is 6.75 em long: in portrait, as long as the screen is wide. */
+      font-size: calc((100vw - 2 * var(--edge)) / 6.75);
+
+      @media (orientation: landscape) {
+        font-size: min(7.2vw, 14vh);
+      }
+    }
+
+    & nav,
+    & .who {
+      position: relative;
+    }
+
+    & .who {
+      place-self: end start;
+    }
+
+    & .who p {
+      max-width: 34em;
+      margin-top: 0.75em;
+      font-size: clamp(0.8rem, 2.1vh, 1.5rem);
+      line-height: 1.3;
+      text-wrap: pretty;
+    }
+
+    & .who strong,
+    & .who span {
+      display: block;
+    }
+
+    & .who span::first-letter {
+      text-transform: uppercase;
+    }
+
+    & .who a {
+      white-space: nowrap;
+      text-decoration: underline;
+      text-underline-offset: 0.15em;
+    }
+
+    & .who a:is(:hover, :focus-visible) {
+      color: var(--paper);
+      background: var(--ink);
+      outline: 2px solid transparent;
+    }
+
+    & ul {
+      display: grid;
+      grid-auto-rows: 1fr;
+      height: 100%;
+      border-top: 2px solid;
+    }
+
+    & li {
+      border-bottom: 2px solid;
+    }
+
+    & li a {
+      display: flex;
+      align-items: center;
+      height: 100%;
+      min-height: max(3rem, 6dvh);
+      font-size: clamp(1.25rem, 4vw, 3.5rem);
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.025em;
+
+      @media (orientation: landscape) {
+        min-height: 0;
+        font-size: clamp(1.25rem, 2.4vw, 3.5rem);
+      }
+
+      &:is(:hover, :focus-visible) {
+        padding-left: 0.75rem;
+      }
+    }
+  }
+
+  .page {
+    --edge: 1rem;
+
+    min-height: 100dvh;
+    padding: var(--edge);
+
+    @media (min-width: 48rem) {
+      --edge: 2rem;
+    }
+
+    & > header {
+      position: relative;
+      display: grid;
+      align-items: end;
+      height: 60dvh;
+      padding: var(--edge);
+      margin: calc(-1 * var(--edge)) calc(-1 * var(--edge)) var(--edge);
+    }
+
+    & h1 {
+      position: relative;
+      font-size: min(11vw, 18vh);
+    }
+  }
+
+  .glitch {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+  }
+
+  /* A control in the top left corner of the wall. */
+  .corner {
+    position: absolute;
+    top: calc(var(--edge) - 0.5rem);
+    left: calc(var(--edge) - 0.75rem);
+    z-index: 1;
+    padding: 0.5rem 0.75rem;
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.25;
+    cursor: pointer;
+    background: var(--paper);
+  }
+}
+
+/* Every link: colors change places for hover and focus. The transparent outline becomes
    visible in forced-colors mode, which removes the backgrounds. */
 @utility link-invert {
   outline: 2px solid transparent;
 
   &:hover,
   &:focus-visible {
-    background: #000;
-    color: #fff;
-  }
-}
-
-/* ---------- Frame ---------- */
-
-.hero,
-.page {
-  --gap: 1rem;
-
-  padding: 1rem;
-  border: 6px solid #000;
-
-  @media (min-width: 48rem) {
-    --gap: 1.5rem;
-
-    padding: 2rem;
-  }
-}
-
-/* One screen: picture and menu. */
-.hero {
-  container-type: size;
-  display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
-  height: 100dvh;
-  overflow: hidden;
-
-  /* The menu is 4 of 12 columns, and 3 of 12 on a wide screen. */
-  @media (orientation: landscape) {
-    grid-template-rows: minmax(0, 1fr);
-    grid-template-columns: minmax(0, 1fr) calc((100% - 2 * var(--gap)) / 3);
-  }
-
-  @media (orientation: landscape) and (min-width: 64rem) {
-    grid-template-columns: minmax(0, 1fr) calc((100% - 3 * var(--gap)) / 4);
-  }
-}
-
-.page {
-  container-type: inline-size;
-  min-height: 100dvh;
-}
-
-/* ---------- Picture ---------- */
-
-/* A black wall on a white page. The glitch cuts all of the stage into slices. */
-.stage {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  overflow: hidden;
-  background: #fff;
-  isolation: isolate;
-}
-
-/* The wall breaks into the field, and the field touches the menu.
-   Portrait: the field is below the wall. Landscape: it is to the right. */
-.stage-hero {
-  --rest: 40%;
-  --line: var(--rest);
-  --length: 6.8;
-
-  grid-template-areas: "wall" "field";
-  grid-template-rows: minmax(0, 1fr) calc(24vw + var(--gap));
-
-  /* The wall is 4 of 12 columns. */
-  @media (orientation: landscape) {
-    grid-template-areas: "wall field";
-    grid-template-rows: minmax(0, 1fr);
-    grid-template-columns: calc((100cqw - 2 * var(--gap)) / 3) minmax(0, 1fr);
-  }
-}
-
-/* The second row is room for the lower part of the title: half an em, and the descenders. */
-.stage-page {
-  grid-template-areas: "wall" "title";
-  grid-template-rows: 40dvh calc(56cqw / var(--length));
-  margin-bottom: 1.5rem;
-}
-
-.tear,
-.cutout {
-  grid-area: wall;
-  width: 100%;
-  height: 100%;
-  background: #000;
-}
-
-.tear {
-  fill: #fff;
-
-  & path {
-    transform-origin: 0 var(--rest);
-  }
-}
-
-.field,
-.cutout {
-  position: relative;
-}
-
-/* In portrait, the tiles hang from the letters of the name. */
-.field {
-  --letters: 5.1cqw;
-
-  grid-area: field;
-  margin-top: var(--letters);
-
-  @media (orientation: landscape) {
-    --letters: 0px;
-  }
-}
-
-.tile {
-  position: absolute;
-  background: #000;
-
-  .cutout & {
-    background: #fff;
-  }
-}
-
-/* Type on the edge of the wall, as long as the edge. --length is the width of the text in em.
-   Type, line and debris invert what they cross: white on the wall, black on the light. */
-.edge,
-.line,
-.debris {
-  mix-blend-mode: difference;
-}
-
-.edge {
-  grid-area: wall;
-  align-self: end;
-  font-size: calc(100cqw / var(--length));
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.025em;
-  color: #fff;
-  white-space: nowrap;
-  translate: 0 50%;
-}
-
-.edge-hero {
-  @media (orientation: landscape) {
-    justify-self: end;
-    font-size: calc(100cqh / var(--length));
-    writing-mode: vertical-rl;
-    rotate: 180deg;
-    translate: 50%;
-  }
-}
-
-.line {
-  position: relative;
-  top: var(--line);
-  grid-area: 1 / 1 / 2 / -1;
-  align-self: start;
-  height: 4px;
-  background: #fff;
-  translate: 0 -50%;
-}
-
-.body,
-.debris {
-  grid-area: wall;
-  width: 100%;
-  height: 100%;
-}
-
-/* The figure ends where the letters of the name start. */
-.body,
-.debris {
-  clip-path: inset(0 0 5.6cqw);
-
-  @media (orientation: landscape) {
-    clip-path: inset(0 5.6cqh 0 0);
-  }
-}
-
-.body {
-  position: relative;
-
-  & canvas {
-    position: absolute;
-    width: 100%;
-    height: 100%;
-  }
-}
-
-/* Frames of the glitch. Only frame 0 shows at rest. */
-[data-frame]:not([data-frame="0"]) {
-  opacity: 0;
-}
-
-.debris {
-  fill: #fff;
-}
-
-.back {
-  position: absolute;
-  top: 0;
-  left: 0;
-  padding: 0.75rem 1rem;
-  font-size: 1.25rem;
-  font-weight: 700;
-  line-height: 1;
-  background: #fff;
-}
-
-/* ---------- Motion: hard cuts only ---------- */
-
-@media (prefers-reduced-motion: no-preference) {
-  /* Load: the wall is closed, light opens the tear, then the field breaks tile by tile. */
-  .tear path {
-    transition: transform 0s calc(60ms + var(--i) * 30ms);
-    animation: light 1.2s calc(0.4s + var(--delay)) steps(1) backwards;
-  }
-
-  .field .tile {
-    transition: all 0s calc(60ms + var(--i) * 15ms);
-    animation: wall calc(1.2s + var(--i) * 60ms) steps(1);
-  }
-
-  .line {
-    transition: top 0s 60ms;
-  }
-}
-
-@keyframes light {
-  0% {
-    scale: 1 0;
-  }
-  25% {
-    scale: 1 0.1;
-  }
-  50% {
-    scale: 1 0.4;
-  }
-  75% {
-    scale: 1 0.8;
-  }
-}
-
-@keyframes wall {
-  from,
-  to {
-    top: calc(-1 * var(--letters));
-    left: calc(var(--i) * 6%);
-    width: 6.2%;
-    height: calc(100% + var(--letters));
+    color: var(--paper);
+    background: var(--ink);
   }
 }

@@ -1,33 +1,42 @@
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { Section } from "../sections/index.ts";
-import { glitch, GlitchFilters } from "./Glitch.tsx";
-import TileArt from "./TileArt.tsx";
+import Glitch from "./Glitch.tsx";
+import { motion } from "./motion.ts";
 
-/* The other side of the wall: the sign from the hero is cut out of the black. */
+const INTRO = 4000; /* ms. The text below needs rest: motion stops before 5 s (WCAG 2.2.2). */
+
 export default function SectionPage({ section }: { section: Section }) {
-  const { label, length, tiles, cutout = tiles, Content } = section;
-  const stage = useRef<HTMLElement>(null);
+  const { label, Content } = section;
+  const [playing, setPlaying] = useState(motion);
+  const header = useRef<HTMLElement>(null);
 
-  useEffect(() => glitch(stage.current!), []);
+  useEffect(() => {
+    const timer = setTimeout(() => setPlaying(false), INTRO);
+    return () => clearTimeout(timer);
+  }, []);
+
+  /* The figure stands at the right, and the title is at the left. */
+  const scene = useCallback(() => {
+    const { top, width, height, bottom } = header.current!.getBoundingClientRect();
+    const end = innerWidth * 2; /* no menu */
+    return { x: width * 0.72, rule: top + height * 0.45, base: bottom, side: end, end };
+  }, []);
 
   return (
     <main className="page">
       <header
-        ref={stage}
-        className="stage stage-page"
-        style={{ "--length": length } as CSSProperties}
-        onPointerEnter={() => glitch(stage.current!)}
+        ref={header}
+        className="wall"
+        onPointerEnter={() => setPlaying(motion())}
+        onPointerLeave={() => setPlaying(false)}
       >
-        <div className="cutout">
-          <TileArt tiles={cutout} />
-        </div>
-        <h1 className="edge">{label}</h1>
-        <a href="/" className="back link-invert">
+        <Glitch scene={scene} playing={playing} />
+        <a href="/" className="corner link-invert">
           Back
         </a>
+        <h1>{label}</h1>
       </header>
       <Content />
-      <GlitchFilters />
     </main>
   );
 }

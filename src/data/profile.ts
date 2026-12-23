@@ -37,6 +37,10 @@ export const ABOUT = {
   ],
 } as const;
 
+/* What the company makes. */
+export const PRODUCT =
+  "autonomous cloud governance platform delivering continuous compliance and self-healing remediation across AWS and Kubernetes";
+
 export type Role = {
   title: string;
   company: string;
@@ -55,7 +59,7 @@ export const ROLES: Role[] = [
     date: "Feb 2026 — Present",
     current: true,
     points: [
-      "Founded and built Enforcer-CCA, an autonomous cloud governance platform delivering continuous compliance and self-healing remediation across AWS and Kubernetes.",
+      `Founded and built Enforcer-CCA, an ${PRODUCT}.`,
       "Designed enterprise-grade APIs, RBAC, and audit logging supporting SOC 2 and ISO 27001 compliance frameworks.",
       "Built native integrations with Datadog, GitHub, Slack, PagerDuty, Terraform, Jira, Okta, and Splunk, driving early design-partner adoption during private beta.",
       "Owned the complete software lifecycle: architecture, cloud infrastructure, deployment automation, and production operations.",
