@@ -43,31 +43,28 @@ function distances(image: HTMLImageElement) {
   const context = canvas.getContext("2d")!;
   context.drawImage(image, 0, 0, width, height);
   const { data } = context.getImageData(0, 0, width, height);
-  const inside = Uint8Array.from({ length: width * height }, (_, i) => +(data[i * 4 + 3] > 127));
-  const distance = new Float32Array(width * height).fill(height);
-
-  /* Two passes, each from the neighbors that are already complete. */
-  const pass = (x: number, y: number, back: 1 | -1) => {
-    const i = y * width + x;
-    for (const [nx, ny, step] of [
-      [x - back, y, 1],
-      [x, y - back, 1],
-      [x - back, y - back, Math.SQRT2],
-      [x + back, y - back, Math.SQRT2],
-    ]) {
-      if (nx < 0 || nx >= width || ny < 0 || ny >= height) continue;
-      const n = ny * width + nx;
-      distance[i] = Math.min(distance[i], (inside[n] === inside[i] ? distance[n] : 0) + step);
-    }
+  const count = width * height;
+  const inside = new Uint8Array(count).map((_, i) => +(data[i * 4 + 3] > 127));
+  const distance = new Float32Array(count).fill(height);
+  const compare = (i: number, near: number, step: number) => {
+    const d = (inside[near] === inside[i] ? distance[near] : 0) + step;
+    if (d < distance[i]) distance[i] = d;
   };
-  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) pass(x, y, 1);
-  for (let y = height - 1; y >= 0; y--) for (let x = width - 1; x >= 0; x--) pass(x, y, -1);
 
-  const pixels = Uint8ClampedArray.from(
-    distance,
-    (d, i) => 127.5 + ((inside[i] ? d : -d) / height) * 510,
-  );
-  return { width, height, pixels: new Uint8Array(pixels.buffer) };
+  /* Two passes in opposite directions, each from the neighbors that are already complete. */
+  for (const way of [1, -1])
+    for (let row = 0; row < height; row++)
+      for (let column = 0; column < width; column++) {
+        const i = way > 0 ? row * width + column : count - 1 - row * width - column;
+        if (column > 0) compare(i, i - way, 1);
+        if (row === 0) continue;
+        compare(i, i - way * width, 1);
+        if (column > 0) compare(i, i - way * (width + 1), Math.SQRT2);
+        if (column < width - 1) compare(i, i - way * (width - 1), Math.SQRT2);
+      }
+
+  const values = distance.map((d, i) => 127.5 + ((inside[i] ? d : -d) / height) * 510);
+  return { width, height, pixels: new Uint8Array(new Uint8ClampedArray(values).buffer) };
 }
 
 /* Compiles the shader. Returns a function that draws one picture. */
