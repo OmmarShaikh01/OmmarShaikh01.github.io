@@ -1,30 +1,12 @@
-import Navbar from "./components/Navbar";
-import Hero from "./components/Hero";
-import About from "./components/About";
-import Experience from "./components/Experience";
-import Projects from "./components/Projects";
-import Skills from "./components/Skills";
-import Education from "./components/Education";
-import Contact from "./components/Contact";
-import Footer from "./components/Footer";
+import Hero from "./components/Hero.tsx";
+import SectionPage from "./components/SectionPage.tsx";
+import { SECTIONS } from "./sections/index.ts";
 
-export default function App() {
-  return (
-    <>
-      <a href="#main" className="skip-link">
-        Skip to content
-      </a>
-      <Navbar />
-      <main id="main">
-        <Hero />
-        <About />
-        <Experience />
-        <Projects />
-        <Skills />
-        <Education />
-        <Contact />
-      </main>
-      <Footer />
-    </>
-  );
+/* `page` is the data-page value in the HTML file. The hero has none. */
+export default function App({ page }: { page?: string }) {
+  if (!page) return <Hero />;
+
+  const section = SECTIONS.find(({ slug }) => slug === page);
+  if (!section) throw new Error(`Unknown page: ${page}`);
+  return <SectionPage section={section} />;
 }

@@ -1,31 +1,7 @@
-/* ============================================================
-   Single source of truth for site content.
-   All copy/metrics mirror latex/resume.tex — keep in sync.
-   ============================================================ */
+/* Single source of truth for all site text. */
 
-export const RESUME_URL = import.meta.env.BASE_URL + "resume.html";
+export const NAME = "Ommar Shaikh";
 
-export const PROFILE = {
-  name: "Ommar Shaikh",
-  role: "Founder & Principal Software Engineer",
-  tagline: "Cloud Governance · DevSecOps Automation · MLOps",
-  location: "Mumbai, IN",
-  timezone: "Remote · EST hours",
-  availability: "Open to senior / principal roles",
-  email: "ommarshaikh20@gmail.com",
-  phone: "+91 932-487-1009",
-  summary:
-    "Founder & Principal Software Engineer building Enforcer-CCA — an autonomous cloud governance platform delivering continuous compliance (SOC 2, ISO 27001) and self-healing remediation across AWS and Kubernetes. 4+ years shipping scalable, production-grade MLOps and cloud infrastructure, including high-availability identity automation for 48,000+ objects.",
-} as const;
-
-/* Rotating role titles for the hero typing effect */
-export const TITLES = [
-  "Founder & Principal Engineer",
-  "Cloud Governance Architect",
-  "DevSecOps & MLOps Engineer",
-];
-
-/* Headline metrics — each is a real, résumé-backed achievement */
 export const METRICS = [
   { value: "4+", label: "Years building production cloud infra" },
   { value: "85%", label: "ULM latency reduction via automation" },
@@ -36,34 +12,16 @@ export const METRICS = [
 export const SOCIALS = [
   {
     href: "mailto:ommarshaikh20@gmail.com",
-    icon: "fa-solid fa-envelope",
     label: "Email",
   },
   {
     href: "https://www.linkedin.com/in/ommar-shaikh-02b3a1207/",
-    icon: "fa-brands fa-linkedin-in",
     label: "LinkedIn",
   },
   {
     href: "https://github.com/OmmarShaikh01",
-    icon: "fa-brands fa-github",
     label: "GitHub",
   },
-  {
-    href: "https://www.enforcer-cca.com/",
-    icon: "fa-solid fa-shield-halved",
-    label: "Enforcer-CCA",
-  },
-] as const;
-
-/* Sections shown in the navbar (order = scroll order) */
-export const NAV_ITEMS = [
-  { href: "#about", label: "About" },
-  { href: "#experience", label: "Experience" },
-  { href: "#projects", label: "Projects" },
-  { href: "#skills", label: "Skills" },
-  { href: "#education", label: "Education" },
-  { href: "#contact", label: "Contact" },
 ] as const;
 
 export const ABOUT = {
@@ -78,6 +36,10 @@ export const ABOUT = {
     "Backend & API Architecture",
   ],
 } as const;
+
+/* What the company makes. */
+export const PRODUCT =
+  "autonomous cloud governance platform delivering continuous compliance and self-healing remediation across AWS and Kubernetes";
 
 export type Role = {
   title: string;
@@ -97,7 +59,7 @@ export const ROLES: Role[] = [
     date: "Feb 2026 — Present",
     current: true,
     points: [
-      "Founded and built Enforcer-CCA, an autonomous cloud governance platform delivering continuous compliance and self-healing remediation across AWS and Kubernetes.",
+      `Founded and built Enforcer-CCA, an ${PRODUCT}.`,
       "Designed enterprise-grade APIs, RBAC, and audit logging supporting SOC 2 and ISO 27001 compliance frameworks.",
       "Built native integrations with Datadog, GitHub, Slack, PagerDuty, Terraform, Jira, Okta, and Splunk, driving early design-partner adoption during private beta.",
       "Owned the complete software lifecycle: architecture, cloud infrastructure, deployment automation, and production operations.",
@@ -176,43 +138,35 @@ export const PROJECTS: Project[] = [
 
 export const SKILLS = [
   {
-    icon: "fa-solid fa-code",
     title: "Programming Languages",
     tags: ["Python", "PowerShell"],
   },
   {
-    icon: "fa-solid fa-server",
     title: "Backend Development",
     tags: ["FastAPI", "Django", "REST APIs", "OpenAPI", "SQLAlchemy", "MongoDB", "RDBMS"],
   },
   {
-    icon: "fa-solid fa-cloud",
     title: "Cloud & Infrastructure",
     tags: ["AWS", "Azure AD", "Exchange Online", "Docker", "Kubernetes", "Helm", "Terraform"],
   },
   {
-    icon: "fa-solid fa-gears",
     title: "Automation & Orchestration",
     tags: ["Apache Airflow", "Prefect", "ServiceNow", "Event-Driven Systems"],
   },
   {
-    icon: "fa-solid fa-brain",
     title: "AI & Machine Learning",
     tags: ["LangChain", "Hugging Face", "CrewAI", "MLflow", "ChromaDB", "LLM Pipelines"],
   },
   {
-    icon: "fa-solid fa-chart-line",
     title: "Monitoring & Observability",
     tags: ["Grafana", "Prometheus"],
   },
   {
-    icon: "fa-solid fa-toolbox",
     title: "Developer Tools",
     tags: ["Git", "Docker Compose", "Playwright", "Keycloak", "LM Studio"],
   },
 ] as const;
 
-/* The stack recruiters scan for first */
 export const CORE_STACK = [
   "Python",
   "AWS",
@@ -224,8 +178,6 @@ export const CORE_STACK = [
   "MLOps",
   "DevSecOps",
 ] as const;
-
-
 
 export const EDUCATION = [
   {
