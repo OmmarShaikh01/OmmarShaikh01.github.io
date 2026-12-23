@@ -13,10 +13,10 @@ glitch goes into the picture, the light and the menu, never into this text.
 - Black and white only. The picture can use gray levels, as a photo does.
 - System Helvetica or Arial. No web fonts, no icons, no new dependencies.
 - The hero is one black screen and does not scroll. Each section has its own URL.
-- One line goes through the hero: the rule below "Tech Stack" continues to the left and becomes the
-  tear behind the head. The two parts must stay on the same screen pixels. For this reason,
-  `.hero ul` puts the rule on a whole pixel with `round()`.
-- In landscape, the figure stands on the name, and the area before the menu stays almost empty.
+- The figure and the name are the focus. The figure stands on the name. The tear is one line behind the
+  head that crosses the full screen and gets thin at the right. The area below it stays almost empty.
+- The menu is small on purpose: the same text size as the lines below the name, in the bottom right
+  corner, without rules. A version with large ruled rows was rejected.
 
 ## Sources of the glitch
 The owner gave four pictures as style references. They are not in this repository. Two of them show
@@ -52,9 +52,10 @@ solid black, no face, no detail, transparent background.
   "Pause" button. The header of a section page stops after 4 seconds.
 - No area larger than 25% of 341x256 px can flash more than three times in one second
   ([WCAG 2.3.1](https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html)).
-  Measured on the pixels of the canvas: 1.3% without a pointer, 17.4% with a pointer that shakes on the
-  figure. Without the `HOLD` limit the second value was 41%. Measure again after a change to `CUT`,
-  `BURST`, `GAP`, `HOLD` or to a factor of `time` in the shader.
+  Measured on the pixels of the canvas: 1.4% without a pointer, 17.1% in the worst case with one (it
+  jumps between the figure and the menu at 1920x1080). Bursts and touches must not overlap: when they
+  did, the value was 25%. Measure again after a change to `CUT`, `BURST`, `CALM`, `GAP`, `TOUCH` or to
+  a factor of `time` in the shader.
 - With reduced motion, the picture is still, and "Play" starts it.
 - Without WebGL2 there is no picture. All text and links stay.
 
