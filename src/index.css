@@ -151,6 +151,49 @@
     }
   }
 
+  /* Phones: the sections follow the hero. The small screen height stays the same while
+     the address bar of the browser moves. */
+  .hero:has(+ .long) {
+    height: 100svh;
+  }
+
+  .long {
+    --edge: 1rem;
+
+    color: var(--ink);
+    background: var(--paper);
+
+    & > section {
+      padding: 0 var(--edge) var(--edge);
+    }
+
+    & > section > header {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 4rem var(--edge) var(--edge);
+      margin: 0 calc(-1 * var(--edge)) var(--edge);
+    }
+
+    & h2 {
+      font-size: min(10vw, 14vh);
+      font-weight: 700;
+      line-height: 0.95;
+      letter-spacing: -0.03em;
+    }
+
+    & .control {
+      place-self: end;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html:has(.long) {
+      scroll-behavior: smooth;
+    }
+  }
+
   .page {
     --edge: 1rem;
 

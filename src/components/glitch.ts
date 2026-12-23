@@ -125,11 +125,17 @@ export function run(canvas: HTMLCanvasElement, scene: () => Scene) {
   let burst = { start: 0, count: 0 };
   let pulled = 0;
   let touched = { x: 0, y: 0, time: -TOUCH, count: 0 };
-  let place = scene();
+  let visible = true;
+  /* The scene, and the canvas position at the same moment: the page can scroll after this. */
+  const measure = () => {
+    const { left, top } = canvas.getBoundingClientRect();
+    return { ...scene(), left, top };
+  };
+  let place = measure();
 
   const draw = () => {
-    const { left, top, width } = canvas.getBoundingClientRect();
-    const k = canvas.width / width;
+    const { left, top } = place;
+    const k = canvas.width / canvas.clientWidth;
     const x = (place.x - left) * k;
     const rule = (place.rule - top) * k;
     const base = (place.base - top) * k;
@@ -152,8 +158,8 @@ export function run(canvas: HTMLCanvasElement, scene: () => Scene) {
           ]
         : [0, 0, 0, 0],
       hand: [
-        (touched.x - left) * k,
-        (touched.y - top) * k,
+        touched.x * k,
+        touched.y * k,
         +(playing && clock - touched.time < TOUCH),
         touched.count,
       ],
@@ -172,7 +178,7 @@ export function run(canvas: HTMLCanvasElement, scene: () => Scene) {
     request = requestAnimationFrame(tick);
     clock += Math.min(now - before, 2 * FRAME);
     before = now;
-    if (Math.floor(clock / FRAME) === drawn) return;
+    if (!visible || Math.floor(clock / FRAME) === drawn) return;
     drawn = Math.floor(clock / FRAME);
     /* The pause between two bursts changes, so that they do not look like a machine. It starts
        again at each touch: bursts and touches together are too many flashes. */
@@ -181,8 +187,12 @@ export function run(canvas: HTMLCanvasElement, scene: () => Scene) {
     draw();
   };
 
+  /* No drawing while the visitor reads below the picture. */
+  const screen = new IntersectionObserver(([entry]) => (visible = entry.isIntersecting));
+  screen.observe(canvas);
+
   const observer = new ResizeObserver(() => {
-    place = scene();
+    place = measure();
     /* One canvas pixel is a whole number of screen pixels, so that the lines stay sharp. */
     const tall = ((place.base - place.rule) / BUST) * devicePixelRatio;
     const scale = devicePixelRatio / Math.max(1, Math.floor(tall / GRAIN));
@@ -216,7 +226,7 @@ export function run(canvas: HTMLCanvasElement, scene: () => Scene) {
     /* The pointer went to another menu item. */
     point() {
       const last = place.target;
-      place = scene();
+      place = measure();
       if (place.target && place.target.top !== last?.top) {
         pulled = clock;
         start();
@@ -225,11 +235,13 @@ export function run(canvas: HTMLCanvasElement, scene: () => Scene) {
     },
     touch(x: number, y: number) {
       if (clock - touched.time < TOUCH || clock - burst.start < BURST) return;
-      touched = { x, y, time: clock, count: touched.count + 1 };
+      const { left, top } = canvas.getBoundingClientRect();
+      touched = { x: x - left, y: y - top, time: clock, count: touched.count + 1 };
     },
     stop() {
       cancelAnimationFrame(request);
       observer.disconnect();
+      screen.disconnect();
     },
   };
 }
