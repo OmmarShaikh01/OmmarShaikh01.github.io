@@ -52,10 +52,10 @@ solid black, no face, no detail, transparent background.
   "Pause" button. The header of a section page stops after 4 seconds.
 - No area larger than 25% of 341x256 px can flash more than three times in one second
   ([WCAG 2.3.1](https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html)).
-  Measured on the pixels of the canvas: 1.4% without a pointer, 17.1% in the worst case with one (it
-  jumps between the figure and the menu at 1920x1080). Bursts and touches must not overlap: when they
-  did, the value was 25%. Measure again after a change to `CUT`, `BURST`, `CALM`, `GAP`, `TOUCH` or to
-  a factor of `time` in the shader.
+  Measured on the pixels of the canvas, from 1024x768 to 2560x1440: at most 3.1% without a pointer and
+  18.6% with one (it jumps between the figure and the menu at 2560x1440). Bursts and touches must not
+  overlap: when they did, the value was 25%. Measure again after a change to `CUT`, `BURST`, `CALM`,
+  `GAP`, `TOUCH` or to a factor of `time` in the shader.
 - With reduced motion, the picture is still, and "Play" starts it.
 - Without WebGL2 there is no picture. All text and links stay.
 
