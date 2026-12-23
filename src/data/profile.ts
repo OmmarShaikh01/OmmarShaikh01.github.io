@@ -26,11 +26,11 @@ export const SOCIALS = [
 
 export const ABOUT = {
   paragraphs: [
-    "I'm a founder-engineer based in Mumbai, working across remote teams on EST hours. I design automation frameworks, cloud governance platforms, and reliable infrastructure that holds up under enterprise-grade compliance requirements.",
-    "Right now I'm building Enforcer-CCA, delivering continuous compliance and self-healing remediation across AWS and Kubernetes. I bring deep DevSecOps automation, backend architecture, and scalable system design to everything I ship.",
+    "I'm a founder-engineer based in Mumbai, India, working across remote teams on EST hours. I design automation frameworks, governance platforms, and reliable infrastructure that holds up under enterprise-grade compliance requirements.",
+    "Right now I'm building Enforcer-CCA, self-hosted AI governance and security software for coding assistants. It checks what an assistant is about to do, blocks what company rules forbid, and keeps a record that shows tampering. I bring deep DevSecOps automation, backend architecture, and scalable system design to everything I ship.",
   ],
   focus: [
-    "Cloud Governance & Compliance",
+    "AI Governance & Security",
     "DevSecOps Automation",
     "MLOps & Data Pipelines",
     "Backend & API Architecture",
@@ -39,7 +39,7 @@ export const ABOUT = {
 
 /* What the company makes. */
 export const PRODUCT =
-  "autonomous cloud governance platform delivering continuous compliance and self-healing remediation across AWS and Kubernetes";
+  "AI governance platform for autonomous AI assistants";
 
 export type Role = {
   title: string;
@@ -53,18 +53,19 @@ export type Role = {
 
 export const ROLES: Role[] = [
   {
-    title: "Founder & Principal Software Engineer",
+    title: "Founder & CTO",
     company: "Enforcer-CCA",
-    location: "Mumbai, IN (Remote)",
+    location: "Mumbai, India (Remote)",
     date: "Feb 2026 — Present",
     current: true,
     points: [
       `Founded and built Enforcer-CCA, an ${PRODUCT}.`,
-      "Designed enterprise-grade APIs, RBAC, and audit logging supporting SOC 2 and ISO 27001 compliance frameworks.",
-      "Built native integrations with Datadog, GitHub, Slack, PagerDuty, Terraform, Jira, Okta, and Splunk, driving early design-partner adoption during private beta.",
-      "Owned the complete software lifecycle: architecture, cloud infrastructure, deployment automation, and production operations.",
+      "A client on each computer checks every Claude Code tool call and prompt against company rules and answers allow, ask or deny.",
+      "A self-hosted server delivers the rules and keeps a hash-linked audit log that shows changed, removed or inserted records.",
+      "Built a web console and a terminal UI, with an owner, an end date and an off switch for each agent.",
+      "Solo founder, pre-revenue and looking for design partners.",
     ],
-    stack: ["Python", "Kubernetes", "AWS", "Terraform", "GitOps", "FastAPI"],
+    stack: ["Kubernetes", "PostgreSQL", "Valkey"],
   },
   {
     title: "Senior Automation & AI Engineer",
@@ -115,12 +116,12 @@ export type Project = {
 export const PROJECTS: Project[] = [
   {
     title: "Enforcer-CCA",
-    type: "Founder-Led Cloud Governance Platform",
+    type: "Self-hosted AI governance for coding assistants",
     points: [
-      "Developed distributed Python services to evaluate infrastructure state, detect configuration drift, and orchestrate policy-driven remediation workflows.",
-      "Implemented Kubernetes controllers, IaC validation, and GitOps-based automation pipelines enforcing SOC 2 and ISO 27001 compliance.",
+      "Allows or denies a Claude Code tool call before it runs, from rules for everyone, a role, a group or one person.",
+      "Version 0.3.0 runs on one Kubernetes node. Its rule pack caught 112 of 121 disguised harmful commands in my own tests.",
     ],
-    stack: ["Python", "Kubernetes", "GitOps", "AWS", "Terraform"],
+    stack: ["Kubernetes", "PostgreSQL", "Valkey"],
     link: "https://www.enforcer-cca.com/",
   },
   {
