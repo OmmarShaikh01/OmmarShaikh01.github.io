@@ -11,7 +11,7 @@ uniform vec2 rule;    /* the line in the tear: top, height */
 uniform float base;   /* the text starts here: the light ends above it */
 uniform float end;    /* the menu starts here: the light ends before it */
 uniform vec3 aim;     /* menu item with the pointer: top, bottom, length of its tear */
-uniform vec3 hand;    /* pointer on the picture: x, y, strength */
+uniform vec4 hand;    /* pointer on the picture: x, y, strength, number of the touch */
 uniform float time;   /* s */
 uniform float cut;    /* number of the current set of slices */
 uniform float burst;  /* 1 while the slices are large */
@@ -63,7 +63,7 @@ void main() {
   }
   /* The pointer tears the rows that it touches. */
   float touch = hand.z * exp(-abs(p.y - hand.y) / (0.05 * tall)) * exp(-abs(p.x - hand.x) / (0.35 * tall));
-  jump += touch * (random(floor(row / 3.0), floor(time * 3.0), 13.0) - 0.5) * 0.6 * tall;
+  jump += touch * (random(floor(row / 3.0), hand.w, 13.0) - 0.5) * 0.6 * tall;
   vec2 s = vec2(p.x - floor(jump), p.y);
 
   /* ---- Tear: high behind the head, a line far away from it ---- */

@@ -115,6 +115,11 @@
       grid-auto-rows: 1fr;
       height: 100%;
       border-top: 2px solid;
+
+      /* The line in the tear meets the second rule. At a whole pixel, the two are one line. */
+      @media (orientation: landscape) {
+        grid-template-rows: repeat(2, round(down, 20%, 1px));
+      }
     }
 
     & li {

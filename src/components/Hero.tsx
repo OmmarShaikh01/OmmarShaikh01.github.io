@@ -19,7 +19,7 @@ export default function Hero() {
     const beside = items[0].left > right;
     return {
       x: (left + right) / 2,
-      rule: beside ? items[LINE_ITEM].bottom - 2 : top * 0.46,
+      rule: beside ? items[LINE_ITEM].bottom : top * 0.46,
       base: top,
       side: right,
       end: beside ? items[0].left : innerWidth * 2,

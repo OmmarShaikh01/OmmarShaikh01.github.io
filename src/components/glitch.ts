@@ -7,9 +7,12 @@ const BURST = 3 * CUT;
 const CALM = 2400; /* ms between automatic bursts, on average */
 const GAP = 1000; /* ms. One burst per second at most: no more than three flashes (WCAG 2.3.1). */
 const PULL = 150; /* ms until a menu item is torn */
-const TOUCH = 500; /* ms until the picture is calm again behind the pointer */
+const TOUCH = 500; /* ms until the picture is calm again after a touch */
+const HOLD = 300; /* ms between two touches: a pointer that shakes must not make flashes */
 const STILL = 3600; /* ms. The picture for visitors who turn motion off. */
 
+const RULE = 2; /* CSS px, as the rules of the menu */
+const GRAIN = 750; /* canvas px. The figure is higher than this, if the screen has the pixels. */
 const FIELD = 448; /* px, height of the distance map */
 const CORE = 0.225; /* The line of the tear crosses the figure at this part of its height, */
 const BUST = 0.36; /* and the text starts this part below the line. */
@@ -23,7 +26,7 @@ void main() {
 /* CSS px in the window. */
 export type Scene = {
   x: number; /* middle of the figure */
-  rule: number; /* top of the line in the tear */
+  rule: number; /* bottom of the line in the tear */
   base: number; /* top of the text below the figure, */
   side: number; /* and its right side */
   end: number; /* left side of the menu */
@@ -83,7 +86,11 @@ function painter(canvas: HTMLCanvasElement) {
     gl.attachShader(program, shader);
   }
   gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error("The glitch shader failed");
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+    const logs = gl.getAttachedShaders(program)!.map((shader) => gl.getShaderInfoLog(shader));
+    console.error("The glitch shader failed.", ...logs);
+    return; /* The page works without the picture. */
+  }
   gl.useProgram(program);
 
   gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
@@ -122,7 +129,7 @@ export function run(canvas: HTMLCanvasElement, scene: () => Scene) {
   let request = 0;
   let burst = { start: 0, count: 0 };
   let pulled = 0;
-  let hand = { x: 0, y: 0, time: -TOUCH };
+  let touched = { x: 0, y: 0, time: -TOUCH, count: 0 };
   let place = scene();
 
   const draw = () => {
@@ -132,13 +139,14 @@ export function run(canvas: HTMLCanvasElement, scene: () => Scene) {
     const rule = (place.rule - top) * k;
     const base = (place.base - top) * k;
     const tall = (base - rule) / BUST;
+    const line = Math.max(1, Math.floor(RULE * k)); /* A browser rounds a border down too. */
     const { target } = place;
     const age = clock - burst.start;
     const cutting = playing && age < BURST;
     paint?.draw({
       size: [canvas.width, canvas.height],
       box: [x - (tall * shape) / 2, rule - tall * CORE, tall * shape, tall],
-      rule: [Math.round(rule), Math.max(1, Math.round(2 * k))],
+      rule: [Math.round(rule) - line, line],
       base: [base],
       end: [(place.end - left) * k],
       aim: target
@@ -149,9 +157,10 @@ export function run(canvas: HTMLCanvasElement, scene: () => Scene) {
           ]
         : [0, 0, 0],
       hand: [
-        (hand.x - left) * k,
-        (hand.y - top) * k,
-        playing ? Math.max(0, 1 - (clock - hand.time) / TOUCH) : 0,
+        (touched.x - left) * k,
+        (touched.y - top) * k,
+        playing ? Math.max(0, 1 - (clock - touched.time) / TOUCH) : 0,
+        touched.count,
       ],
       time: [clock / 1000],
       cut: [burst.count * 10 + (cutting ? Math.floor(age / CUT) : 5)],
@@ -176,11 +185,12 @@ export function run(canvas: HTMLCanvasElement, scene: () => Scene) {
   };
 
   const observer = new ResizeObserver(() => {
-    /* One canvas pixel is a whole number of screen pixels, about one CSS pixel. */
-    const scale = devicePixelRatio / Math.max(1, Math.floor(devicePixelRatio));
+    place = scene();
+    /* One canvas pixel is a whole number of screen pixels, so that the lines stay sharp. */
+    const tall = ((place.base - place.rule) / BUST) * devicePixelRatio;
+    const scale = devicePixelRatio / Math.max(1, Math.floor(tall / GRAIN));
     canvas.width = Math.round(canvas.clientWidth * scale);
     canvas.height = Math.round(canvas.clientHeight * scale);
-    place = scene();
     draw();
   });
   observer.observe(canvas);
@@ -217,7 +227,8 @@ export function run(canvas: HTMLCanvasElement, scene: () => Scene) {
       if (!playing) draw();
     },
     touch(x: number, y: number) {
-      hand = { x, y, time: clock };
+      if (clock - touched.time < HOLD) return;
+      touched = { x, y, time: clock, count: touched.count + 1 };
     },
     stop() {
       cancelAnimationFrame(request);
